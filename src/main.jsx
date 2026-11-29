@@ -2610,7 +2610,7 @@ function PublicExternalDancerStatus({ token }) {
               </div>
               {booked && row.partner_name && <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 12, background: "#effaf1", border: "1px solid #d4ead9", color: "#216b40" }}>
                 <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 4 }}>Deine Tanzpartnerin</div>
-                <div style={{ fontSize: 18, fontWeight: 900 }}>{row.partner_name}</div>
+                <div style={{ fontSize: 18, fontWeight: 900, textTransform: "capitalize" }}>{row.partner_name}</div>
               </div>}
               <div style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 12, color: booked ? "#216b40" : "#8a5b26" }}>{booked ? "Gebuchte Termine können nur über Peter geändert oder abgesagt werden." : "Du kannst diesen freien Termin selbst entfernen."}</span>
