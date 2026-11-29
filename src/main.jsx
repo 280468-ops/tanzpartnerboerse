@@ -2608,6 +2608,10 @@ function PublicExternalDancerStatus({ token }) {
                 <div style={{ minWidth: 0 }}><h2 style={{ fontSize: 18, margin: "0 0 6px" }}>{row.workshop_title}</h2><div style={{ color: "#6b6259", fontSize: 13 }}>📅 {date}</div></div>
                 <span style={{ flexShrink: 0, borderRadius: 999, padding: "6px 9px", fontSize: 12, fontWeight: 900, background: booked ? "#dff5e6" : "#fff1d8", color: booked ? "#216b40" : "#8a5b26" }}>{booked ? "✓ Gebucht" : "Noch nicht gebucht"}</span>
               </div>
+              {booked && row.partner_name && <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 12, background: "#effaf1", border: "1px solid #d4ead9", color: "#216b40" }}>
+                <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 4 }}>Deine Tanzpartnerin</div>
+                <div style={{ fontSize: 18, fontWeight: 900 }}>{row.partner_name}</div>
+              </div>}
               <div style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 12, color: booked ? "#216b40" : "#8a5b26" }}>{booked ? "Gebuchte Termine können nur über Peter geändert oder abgesagt werden." : "Du kannst diesen freien Termin selbst entfernen."}</span>
                 {!booked && <button type="button" disabled={!!availabilityBusy} onClick={() => changeAvailability(row.workshop_id, false)} style={{ border: "1px solid #e7b8b3", borderRadius: 9, padding: "9px 12px", background: "#fff5f4", color: "#9d2922", fontWeight: 800 }}>{availabilityBusy === String(row.workshop_id) ? "Wird entfernt …" : "Freien Termin entfernen"}</button>}
