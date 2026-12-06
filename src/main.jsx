@@ -18367,26 +18367,24 @@ function AdminPanel({ onBack = null, demoMode = false }) {
   const [view, setView] =
     useState("menu");
 
-  // Android-/Handy-Zurück-Taste: interne Ansichten werden in der Browser-History geführt.
-  // Beim Zurückgehen wird die vorherige App-Ansicht wiederhergestellt, statt die Seite zu verlassen.
+  // Einheitliche Android-/Browser-Zurück-Navigation für alle Hauptansichten.
+  // Jeder Wechsel von view wird als eigener History-Eintrag gespeichert.
   const backNavigationRef = useRef({ initialized: false, skipNextViewPush: false, currentView: "menu" });
 
   useEffect(() => {
     const nav = backNavigationRef.current;
-    const stateFor = (nextView, guard = false) => ({
+    const stateFor = (nextView) => ({
       ...(window.history.state || {}),
-      __tanzpartnerboerseView: nextView,
-      ...(guard ? { __tanzpartnerboerseGuard: true } : {})
+      __tanzpartnerboerseView: nextView
     });
 
     if (!nav.initialized) {
       nav.initialized = true;
       nav.currentView = view;
       try {
-        // Die aktuelle Seite bekommt einen bekannten Zustand. Die zusätzliche
-        // Startseiten-Sperre fängt Android-Zurück ab, wenn keine interne Ansicht offen ist.
+        // Den aktuellen Einstiegspunkt markieren, ohne einen zusätzlichen
+        // Zurück-Stopper auf der Startseite anzulegen.
         window.history.replaceState(stateFor(view), "", window.location.href);
-        if (view === "menu") window.history.pushState(stateFor("menu", true), "", window.location.href);
       } catch (_) {}
       return;
     }
@@ -18396,6 +18394,7 @@ function AdminPanel({ onBack = null, demoMode = false }) {
       nav.currentView = view;
       return;
     }
+
     if (nav.currentView !== view) {
       nav.currentView = view;
       try {
@@ -18411,30 +18410,31 @@ function AdminPanel({ onBack = null, demoMode = false }) {
         ? event.state.__tanzpartnerboerseView
         : null;
 
-      // Bei einer bekannten History-Ansicht die App dorthin zurücksetzen.
       if (targetView !== null) {
         if (targetView !== nav.currentView) {
           nav.skipNextViewPush = true;
           nav.currentView = targetView;
           setView(targetView);
         }
-        // Die Startseite bleibt in der History verankert, damit ein weiterer
-        // Zurück-Tastendruck die App nicht versehentlich sofort verlässt.
-        if (targetView === "menu") {
-          try {
-            window.history.pushState({ ...(event.state || {}), __tanzpartnerboerseView: "menu", __tanzpartnerboerseGuard: true }, "", window.location.href);
-          } catch (_) {}
-        }
         return;
       }
 
-      // Fallback, falls ein Browser/Standalone-WebView den History-state verliert.
-      nav.skipNextViewPush = true;
-      nav.currentView = "menu";
-      setView("menu");
-      try {
-        window.history.pushState({ ...(window.history.state || {}), __tanzpartnerboerseView: "menu", __tanzpartnerboerseGuard: true }, "", window.location.href);
-      } catch (_) {}
+      // Falls ein Browser den History-State verliert: aus einer Unterseite
+      // sicher zur App-Startseite zurückkehren. Auf der Startseite selbst
+      // wird der Zurück-Vorgang nicht abgefangen, damit der Browser/das Handy
+      // die Anwendung normal verlassen bzw. zur vorherigen Seite gehen kann.
+      if (nav.currentView !== "menu") {
+        nav.skipNextViewPush = true;
+        nav.currentView = "menu";
+        setView("menu");
+        try {
+          window.history.replaceState(
+            { ...(window.history.state || {}), __tanzpartnerboerseView: "menu" },
+            "",
+            window.location.href
+          );
+        } catch (_) {}
+      }
     };
 
     window.addEventListener("popstate", handlePhoneBack);
