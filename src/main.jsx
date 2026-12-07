@@ -7708,7 +7708,56 @@ function ExternalSelfSearchPage({ user, onBack }) {
 
 function Dashboard({ session }) {
   const initialProposalId = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("proposal");
-  const [tab, setTab] = useState(initialProposalId ? "kontakte" : "home");
+  const [tab, setTabState] = useState(initialProposalId ? "kontakte" : "home");
+  const dashboardBackRef = useRef({ currentTab: initialProposalId ? "kontakte" : "home", initialized: false, ignoreNextPush: false });
+
+  // App-weite Navigation: jeder Wechsel der Dashboard-Hauptansicht wird
+  // in der Browser-History abgelegt. Android-Zurück löst dadurch popstate aus.
+  function setTab(nextTab) {
+    const resolvedTab = typeof nextTab === "function" ? nextTab(dashboardBackRef.current.currentTab) : nextTab;
+    if (!resolvedTab || resolvedTab === dashboardBackRef.current.currentTab) return;
+    dashboardBackRef.current.currentTab = resolvedTab;
+    if (dashboardBackRef.current.initialized && !dashboardBackRef.current.ignoreNextPush) {
+      try {
+        window.history.pushState(
+          { ...(window.history.state || {}), __tpbDashboardTab: resolvedTab },
+          "",
+          window.location.href
+        );
+      } catch (error) {
+        console.warn("Dashboard-Navigation konnte nicht gespeichert werden:", error);
+      }
+    }
+    dashboardBackRef.current.ignoreNextPush = false;
+    setTabState(resolvedTab);
+  }
+
+  useEffect(() => {
+    const nav = dashboardBackRef.current;
+    try {
+      window.history.replaceState(
+        { ...(window.history.state || {}), __tpbDashboardTab: nav.currentTab },
+        "",
+        window.location.href
+      );
+    } catch (error) {
+      console.warn("Startansicht konnte nicht in der Navigation markiert werden:", error);
+    }
+    nav.initialized = true;
+
+    const handleDashboardBack = event => {
+      const targetTab = event.state && typeof event.state.__tpbDashboardTab === "string"
+        ? event.state.__tpbDashboardTab
+        : null;
+      if (!targetTab || targetTab === nav.currentTab) return;
+      nav.currentTab = targetTab;
+      nav.ignoreNextPush = true;
+      setTabState(targetTab);
+    };
+
+    window.addEventListener("popstate", handleDashboardBack);
+    return () => window.removeEventListener("popstate", handleDashboardBack);
+  }, []);
   const [showHomeSupport, setShowHomeSupport] = useState(false);
   const [workshopToOpen, setWorkshopToOpen] = useState(null);
   const [showOnlyFoundPartners, setShowOnlyFoundPartners] = useState(false);
