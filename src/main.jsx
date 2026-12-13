@@ -11365,7 +11365,9 @@ Die Anmeldung gilt für das gesamte Paar und wird vollständig entfernt.`;
                       {openWorkshop.recurrence_text
                         ? "Wähle einen der nächsten 5 Samstage und melde dich als Einzelperson oder Tanzpaar an."
                         : openWorkshop.allow_individual_registration === true
-                          ? "Die Anmeldung ist einzeln oder paarweise möglich."
+                          ? (openWorkshop.allow_pair_registration === false
+                              ? "Die Anmeldung ist nur einzeln möglich."
+                              : "Die Anmeldung ist einzeln oder paarweise möglich.")
                           : "Die Anmeldung ist nur paarweise möglich."}
                     </div>
 
@@ -11675,6 +11677,7 @@ Die Anmeldung gilt für das gesamte Paar und wird vollständig entfernt.`;
                           </div>
                         )}
 
+                        {openWorkshop.allow_pair_registration !== false && (
                         <div className="workshop-choice">
                           <div className="workshop-choice-head orange">
                             <span className="workshop-choice-icon">💃</span>
@@ -11700,6 +11703,7 @@ Die Anmeldung gilt für das gesamte Paar und wird vollständig entfernt.`;
                             </button>
                           </div>
                         </div>
+                        )}
 
                         {openWorkshop.allow_individual_registration === true && (
                           <div className="workshop-choice" style={{ gridColumn: "1 / -1", border: "2px solid #d8c4f7" }}>
