@@ -1923,7 +1923,8 @@ function PublicSonnenhofHotelRegistration() {
 function PublicPairRegistration({ workshopId }) {
   const [workshop, setWorkshop] = useState(null);
   const [individualAllowed, setIndividualAllowed] = useState(false);
-  const [registrationMode, setRegistrationMode] = useState("pair");
+  const [pairAllowed, setPairAllowed] = useState(true);
+  const [registrationMode, setRegistrationMode] = useState("individual");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -1942,13 +1943,18 @@ function PublicPairRegistration({ workshopId }) {
       setLoading(true);
       setErrorMessage("");
 
-      const [{ data, error }, { data: individualEnabled }] = await Promise.all([
+      const [{ data, error }, { data: individualEnabled }, { data: pairEnabled }] = await Promise.all([
         supabase.rpc("get_public_workshop_for_registration", { p_workshop_id: Number(workshopId) }),
-        supabase.rpc("get_public_workshop_individual_registration_enabled", { p_workshop_id: Number(workshopId) })
+        supabase.rpc("get_public_workshop_individual_registration_enabled", { p_workshop_id: Number(workshopId) }),
+        supabase.rpc("get_public_workshop_pair_registration_enabled", { p_workshop_id: Number(workshopId) })
       ]);
 
       if (!active) return;
-      setIndividualAllowed(individualEnabled === true);
+      const canRegisterIndividually = individualEnabled === true;
+      const canRegisterAsPair = pairEnabled === true;
+      setIndividualAllowed(canRegisterIndividually);
+      setPairAllowed(canRegisterAsPair);
+      setRegistrationMode(canRegisterIndividually ? "individual" : "pair");
 
       if (error || !data?.[0]) {
         setErrorMessage("Dieser Workshop wurde nicht gefunden.");
@@ -1983,6 +1989,14 @@ function PublicPairRegistration({ workshopId }) {
 
     if (!name1 || !email1) {
       setErrorMessage("Bitte Name und E-Mail-Adresse angeben.");
+      return;
+    }
+    if (registrationMode === "individual" && !individualAllowed) {
+      setErrorMessage("Für diesen Workshop ist keine Einzelanmeldung freigegeben.");
+      return;
+    }
+    if (registrationMode === "pair" && !pairAllowed) {
+      setErrorMessage("Für diesen Workshop ist nur eine Einzelanmeldung möglich.");
       return;
     }
     if (registrationMode === "pair" && !name2) {
@@ -2206,7 +2220,7 @@ function PublicPairRegistration({ workshopId }) {
               </div>
             ) : (
               <form onSubmit={submit}>
-                {individualAllowed && (
+                {individualAllowed && pairAllowed && (
                   <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
                     <button type="button" onClick={() => { setRegistrationMode("pair"); setErrorMessage(""); }} style={{ flex: 1, minHeight: 43, borderRadius: 11, border: registrationMode === "pair" ? "2px solid #7138d6" : "1px solid #ddd", background: registrationMode === "pair" ? "#f1eafe" : "#fff", color: "#57319b", fontWeight: 850 }}>💃🕺 Als Paar</button>
                     <button type="button" onClick={() => { setRegistrationMode("individual"); setErrorMessage(""); }} style={{ flex: 1, minHeight: 43, borderRadius: 11, border: registrationMode === "individual" ? "2px solid #7138d6" : "1px solid #ddd", background: registrationMode === "individual" ? "#f1eafe" : "#fff", color: "#57319b", fontWeight: 850 }}>👤 Einzeln anmelden</button>
