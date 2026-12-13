@@ -23039,12 +23039,16 @@ function AdminPanel({ onBack = null, demoMode = false }) {
     const allowPartnerSearch =
       partnerSearchChoice.trim().toLowerCase() !== "n";
 
-    const individualRegistrationChoice = prompt(
-      "Einzelanmeldung für diesen Workshop erlauben? (j = ja, n = nein)",
-      "n"
-    ) || "n";
-    const allowIndividualRegistration =
-      individualRegistrationChoice.trim().toLowerCase() === "j";
+    const registrationModeChoice = prompt(
+      "Anmeldeart festlegen:\n1 = Paare und Einzelpersonen\n2 = Nur Einzelanmeldungen\n3 = Nur Paaranmeldungen",
+      "3"
+    ) || "3";
+    if (!["1", "2", "3"].includes(registrationModeChoice.trim())) {
+      alert("Bitte 1, 2 oder 3 für die Anmeldeart eingeben.");
+      return;
+    }
+    const allowIndividualRegistration = ["1", "2"].includes(registrationModeChoice.trim());
+    const allowPairRegistration = ["1", "3"].includes(registrationModeChoice.trim());
 
     const infoText =
       prompt(
@@ -23156,6 +23160,7 @@ function AdminPanel({ onBack = null, demoMode = false }) {
         trainer_name: trainerName.trim().slice(0, 150) || null,
         allow_partner_search: allowPartnerSearch,
         allow_individual_registration: allowIndividualRegistration,
+        allow_pair_registration: allowPairRegistration,
         workshop_type: "workshop"
       })
       .select("id")
@@ -23596,6 +23601,9 @@ function AdminPanel({ onBack = null, demoMode = false }) {
         info_text: workshop.info_text || null,
         level: workshop.level || null,
         trainer_name: workshop.trainer_name || null,
+        allow_individual_registration: workshop.allow_individual_registration === true,
+        allow_pair_registration: workshop.allow_pair_registration !== false,
+        allow_partner_search: workshop.allow_partner_search !== false,
         workshop_type: "workshop"
       });
 
@@ -23834,12 +23842,22 @@ function AdminPanel({ onBack = null, demoMode = false }) {
     const allowPartnerSearch =
       partnerSearchChoice.trim().toLowerCase() !== "n";
 
-    const individualRegistrationChoice = prompt(
-      "Einzelanmeldung für diesen Workshop erlauben? (j = ja, n = nein)",
-      workshop.allow_individual_registration === true ? "j" : "n"
-    ) || (workshop.allow_individual_registration === true ? "j" : "n");
-    const allowIndividualRegistration =
-      individualRegistrationChoice.trim().toLowerCase() === "j";
+    const currentRegistrationMode =
+      workshop.allow_individual_registration === true && workshop.allow_pair_registration === false
+        ? "2"
+        : workshop.allow_individual_registration === false && workshop.allow_pair_registration === true
+          ? "3"
+          : "1";
+    const registrationModeChoice = prompt(
+      "Anmeldeart festlegen:\n1 = Paare und Einzelpersonen\n2 = Nur Einzelanmeldungen\n3 = Nur Paaranmeldungen",
+      currentRegistrationMode
+    ) || currentRegistrationMode;
+    if (!["1", "2", "3"].includes(registrationModeChoice.trim())) {
+      alert("Bitte 1, 2 oder 3 für die Anmeldeart eingeben.");
+      return;
+    }
+    const allowIndividualRegistration = ["1", "2"].includes(registrationModeChoice.trim());
+    const allowPairRegistration = ["1", "3"].includes(registrationModeChoice.trim());
 
     const infoText =
       prompt(
@@ -23952,7 +23970,8 @@ function AdminPanel({ onBack = null, demoMode = false }) {
           level,
           trainer_name: trainerName.trim().slice(0, 150) || null,
           allow_partner_search: allowPartnerSearch,
-          allow_individual_registration: allowIndividualRegistration
+          allow_individual_registration: allowIndividualRegistration,
+          allow_pair_registration: allowPairRegistration
         })
         .eq(
           "id",
