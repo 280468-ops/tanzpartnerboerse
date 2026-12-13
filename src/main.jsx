@@ -9897,7 +9897,7 @@ function Workshops({ currentUser, onlyFoundPartners = false, tanzkreisOnly = fal
         supabase
           .from("workshops")
           .select(
-            "id,title,starts_at,start_time,duration_minutes,recurrence_text,location,cost_per_person,max_pair_count,info_text,level,workshop_type,image_url,allow_individual_registration,dance_styles(name)"
+            "id,title,starts_at,start_time,duration_minutes,recurrence_text,location,cost_per_person,max_pair_count,info_text,level,workshop_type,image_url,allow_individual_registration,allow_pair_registration,dance_styles(name)"
           )
           .order("starts_at"),
 
@@ -10386,6 +10386,10 @@ function formatRecurringTime(timeValue, durationMinutes = 60) {
   }
 
   function openGuestPairRegistration(workshop) {
+    if (workshop?.allow_pair_registration === false) {
+      alert("Für diesen Workshop ist nur eine Einzelanmeldung möglich.");
+      return;
+    }
     const currentName = profile?.display_name || "";
     const currentEmail = user?.email || "";
 
