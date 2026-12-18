@@ -9683,6 +9683,11 @@ function FaqPage({ onBack }) {
             question="Sind meine Kontaktdaten automatisch sichtbar?"
             answer="Nein. Deine Kontaktdaten werden nicht automatisch veröffentlicht. Die Freigabe ist freiwillig und der Chat funktioniert auch ohne Telefonnummer oder E-Mail-Adresse."
           />
+          <FaqItem
+            question="Wo finde ich Impressum und Datenschutzerklärung?"
+            answer="Beide Rechtstexte findest du direkt hier in der FAQ sowie zusätzlich in deinem Profil unter „Rechtliches“."
+          />
+          <LegalDocuments />
 
           <div style={{ marginTop: 14, padding: "14px 15px", borderRadius: 14, background: "#fff8e8", border: "1px solid #f1dfb5", color: "#514a3f", fontSize: 14, lineHeight: 1.5 }}>
             <div style={{ fontWeight: 900, fontSize: 16, marginBottom: 8 }}>📞 Bei Fragen</div>
@@ -13481,6 +13486,20 @@ function ProfileEditor({
             </button>
           </form>
         )}
+
+        <div className="profile-row">
+          <ProfileMenuRow
+            icon="⚖️"
+            label="Rechtliches"
+            onClick={() => toggleSection("legal")}
+            open={openSection === "legal"}
+          />
+        </div>
+        {openSection === "legal" && (
+          <div className="profile-expanded">
+            <LegalDocuments />
+          </div>
+        )}
       </article>
 
       <article className="profile-card profile-section">
@@ -13603,6 +13622,75 @@ function ProfileEditor({
     </section>
   );
 }
+
+function LegalDocuments() {
+  return (
+    <div style={{ marginTop: 14, padding: "8px 14px", border: "1px solid #e8def8", borderRadius: 14, background: "#fff" }}>
+      <div style={{ fontWeight: 850, fontSize: 16, color: "#5b21b6", padding: "5px 0 8px" }}>⚖️ Rechtliches</div>
+      <LegalItem
+        title="Impressum"
+        content={
+          <div>
+            <p><strong>Angaben gemäß § 5 DDG</strong></p>
+            <p><strong>Bettina Bihr</strong><br />Inhaberin: Bettina Kürten<br />Nicht eingetragenes Einzelunternehmen<br />Marie Curie Str. 8<br />74321 Bietigheim-Bissingen<br />Deutschland</p>
+            <p><strong>E-Mail:</strong><br /><a href="mailto:Bettina.bihr@gmx.de">Bettina.bihr@gmx.de</a></p>
+            <p><strong>Programmierung / technische Umsetzung:</strong><br />Alexandra Bajohra<br />E-Mail: <a href="mailto:Mydiscofox@gmx.de">Mydiscofox@gmx.de</a></p>
+            <p><strong>Verantwortlich für redaktionelle Inhalte:</strong><br />Alexandra Bajohra<br />E-Mail: <a href="mailto:Mydiscofox@gmx.de">Mydiscofox@gmx.de</a></p>
+            <p><strong>Umsatzsteuer-Identifikationsnummer:</strong><br />Nicht vorhanden.</p>
+            <p><strong>Registereintrag:</strong><br />Kein Registereintrag vorhanden.</p>
+          </div>
+        }
+      />
+      <LegalItem
+        title="Datenschutzerklärung"
+        content={
+          <div>
+            <p><strong>Stand: 2. September 2026</strong></p>
+            <p>Der Schutz deiner personenbezogenen Daten ist uns wichtig. Diese Datenschutzerklärung informiert darüber, welche Daten bei der Nutzung der Tanzpartnerbörse verarbeitet werden, wofür sie benötigt werden und welche Rechte du hast.</p>
+            <h4>1. Verantwortliche Stelle</h4>
+            <p>Verantwortlich für die Verarbeitung personenbezogener Daten im Zusammenhang mit der Tanzpartnerbörse ist:</p>
+            <p><strong>Bettina Bihr</strong><br />Inhaberin: Bettina Kürten<br />Marie Curie Str. 8<br />74321 Bietigheim-Bissingen<br />Deutschland<br />E-Mail: <a href="mailto:Bettina.bihr@gmx.de">Bettina.bihr@gmx.de</a></p>
+            <h4>2. Welche Daten werden verarbeitet?</h4>
+            <p>Je nach Nutzung der Tanzpartnerbörse können insbesondere folgende Daten verarbeitet werden: E-Mail-Adresse, Anzeigename, Alter, Geschlecht, Körpergröße, Angaben zu Workshops, Tanzniveau, Tanzpartnersuchen, Zuordnungen zu Tanzpartnern, Kontaktanfragen, Chat-Nachrichten sowie Einstellungen innerhalb des Profils. Wenn du ein Profilfoto hochlädst, werden auch die Bilddatei und die dazugehörigen Freigabeinformationen verarbeitet.</p>
+            <h4>3. Registrierung und Benutzerkonto</h4>
+            <p>Für die Nutzung geschützter Bereiche wird ein Benutzerkonto benötigt. Die bei der Registrierung und Profilpflege angegebenen Daten werden verarbeitet, damit wir dein Konto bereitstellen, verwalten und dir die Funktionen der Tanzpartnerbörse anbieten können.</p>
+            <h4>4. Workshops und Tanzpartnersuche</h4>
+            <p>Angaben zu Workshop-Anmeldungen, Interessen, Tanzniveau und Tanzpartnersuchen werden verarbeitet, damit passende Workshop-Teilnahmen und Tanzpartnerschaften dargestellt und die entsprechenden Funktionen bereitgestellt werden können.</p>
+            <h4>5. Kontaktdaten und freiwillige Freigabe</h4>
+            <p>Deine Telefonnummer und E-Mail-Adresse werden nicht automatisch anderen Teilnehmern angezeigt. Die Freigabe ist freiwillig und kann im Profil unter „Kontaktdaten verwalten“ aktiviert oder deaktiviert werden. Der Chat funktioniert auch ohne Freigabe deiner Kontaktdaten. Eine Anzeige von Kontaktdaten erfolgt nach den in der Tanzpartnerbörse vorgesehenen Freigabeeinstellungen.</p>
+            <h4>6. Chat und Nachrichten</h4>
+            <p>Wenn du Nachrichten über die Tanzpartnerbörse versendest, werden Absender, Empfänger, Nachrichtentext, Zeitpunkt und – soweit vorgesehen – der zugehörige Workshop verarbeitet. Die Nachrichten dienen ausschließlich der Kommunikation innerhalb der Tanzpartnerbörse.</p>
+            <h4>7. E-Mail-Benachrichtigungen</h4>
+            <p>Wenn du die entsprechende Einstellung aktiviert hast, können wir dich per E-Mail über neue Workshops informieren. Diese Einstellung kann im Profil geändert werden. Für den Versand von E-Mails wird der Dienst Resend eingesetzt.</p>
+            <h4>8. Supabase</h4>
+            <p>Für Authentifizierung, Datenbank und die technische Bereitstellung zentraler Funktionen wird Supabase eingesetzt. Dabei können die für Benutzerkonto, Profil, Workshops, Partnersuche, Kontakte und Nachrichten erforderlichen Daten verarbeitet und gespeichert werden.</p>
+            <h4>9. Netlify</h4>
+            <p>Die Webanwendung wird über Netlify bereitgestellt. Beim Aufruf der Website können technisch erforderliche Daten wie IP-Adresse, Zeitpunkt des Zugriffs und technische Verbindungsdaten im Rahmen des Hostings und der IT-Sicherheit verarbeitet werden.</p>
+            <h4>10. Resend</h4>
+            <p>Für bestimmte E-Mail-Benachrichtigungen wird Resend als Versanddienstleister eingesetzt. Dabei werden die für den jeweiligen E-Mail-Versand erforderlichen Empfänger- und Nachrichtendaten verarbeitet. Resend weist darauf hin, dass Daten im Zusammenhang mit dem Dienst auch in den USA verarbeitet bzw. gespeichert werden können. Für Übermittlungen aus dem EWR werden die von Resend vorgesehenen datenschutzrechtlichen Schutzmechanismen eingesetzt.</p>
+            <h4>11. Cookies und lokale Speicherung</h4>
+            <p>Die Tanzpartnerbörse verwendet nach aktuellem Stand keine Werbe-, Analyse- oder Tracking-Cookies. Für die technische Funktion können jedoch browserseitige Speichermechanismen wie Local Storage verwendet werden, beispielsweise zur Speicherung der Anmeldung bzw. zur Verwaltung des Lesestatus von Nachrichten auf deinem Gerät.</p>
+            <h4>12. Kein Google Analytics und kein Werbetracking</h4>
+            <p>In der aktuellen Version werden weder Google Analytics noch Meta Pixel oder vergleichbare Analyse- und Werbetrackingdienste eingesetzt. Es erfolgt keine personalisierte Werbung über solche Dienste.</p>
+            <h4>13. Zweck und Rechtsgrundlagen</h4>
+            <p>Personenbezogene Daten werden insbesondere verarbeitet, um die Tanzpartnerbörse bereitzustellen, Benutzerkonten zu verwalten, Workshops und Tanzpartnersuchen zu ermöglichen, Nachrichten zuzustellen, Sicherheits- und Missbrauchsschutz zu gewährleisten und – bei entsprechender Einstellung – Workshop-Benachrichtigungen zu versenden. Je nach Vorgang erfolgt die Verarbeitung insbesondere zur Vertragserfüllung, aufgrund einer Einwilligung oder aufgrund berechtigter Interessen, soweit die gesetzlichen Voraussetzungen vorliegen.</p>
+            <h4>14. Speicherdauer</h4>
+            <p>Personenbezogene Daten werden nur so lange gespeichert, wie dies für die jeweiligen Zwecke erforderlich ist oder gesetzliche Aufbewahrungspflichten bestehen. Daten können darüber hinaus gespeichert werden, wenn dies zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen erforderlich ist.</p>
+            <h4>15. Deine Rechte</h4>
+            <p>Du hast im Rahmen der gesetzlichen Voraussetzungen insbesondere das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen bestimmte Verarbeitungen. Eine erteilte Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Zur Ausübung deiner Rechte kannst du dich an Bettina Kürten unter <a href="mailto:Bettina.bihr@gmx.de">Bettina.bihr@gmx.de</a> wenden.</p>
+            <h4>16. Beschwerderecht</h4>
+            <p>Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde über die Verarbeitung deiner personenbezogenen Daten zu beschweren.</p>
+            <h4>17. Sicherheit</h4>
+            <p>Wir treffen angemessene technische und organisatorische Maßnahmen, um personenbezogene Daten vor Verlust, Missbrauch, unbefugtem Zugriff und unberechtigter Veränderung zu schützen. Eine vollständige Sicherheit bei der Übertragung über das Internet kann jedoch nicht garantiert werden.</p>
+            <h4>18. Änderungen</h4>
+            <p>Diese Datenschutzerklärung kann angepasst werden, wenn sich die Funktionen der Tanzpartnerbörse, eingesetzte Dienste oder rechtliche Anforderungen ändern. Es gilt jeweils die in der Anwendung angezeigte aktuelle Fassung.</p>
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
 function FaqItem({ question, answer, extraContent = null }) {
   const [open, setOpen] = useState(false);
 
