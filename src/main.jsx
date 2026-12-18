@@ -3472,6 +3472,7 @@ function PublicReservationCancellation({ token, groupToken }) {
 }
 
 function Auth() {
+  const [showPublicFaq, setShowPublicFaq] = useState(false);
   const [emailUnconfirmed, setEmailUnconfirmed] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
@@ -3633,6 +3634,8 @@ function Auth() {
       setBusy(false);
     }
   }
+
+  if (showPublicFaq) return <FaqPage onBack={() => setShowPublicFaq(false)} backLabel="‹ Zur Anmeldung" />;
 
   return (
     <div
@@ -4700,6 +4703,11 @@ function Auth() {
             </div>
           </div>
         )}
+        <div style={{ width: "100%", padding: "14px 18px 22px", textAlign: "center", boxSizing: "border-box" }}>
+          <button type="button" onClick={() => setShowPublicFaq(true)} style={{ border: "1px solid #ded2f0", borderRadius: 999, background: "#fff", color: "#5b21b6", padding: "10px 18px", fontWeight: 800, cursor: "pointer" }}>
+            ❓ FAQ & Rechtliches
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -9569,12 +9577,12 @@ function InstallationHomeBar() {
   );
 }
 
-function FaqPage({ onBack }) {
+function FaqPage({ onBack, backLabel = "‹ Startseite" }) {
   return (
     <section>
       <div style={{ maxWidth: 760, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-          <button className="admin-top-back primary" type="button" onClick={onBack} style={{ background: "#7c3aed", color: "#fff", fontWeight: 800, fontSize: 17, padding: "11px 18px", borderRadius: 14, border: "none", boxShadow: "0 2px 6px rgba(0,0,0,0.12)", marginBottom: 12 }}>‹ Startseite</button>
+          <button className="admin-top-back primary" type="button" onClick={onBack} style={{ background: "#7c3aed", color: "#fff", fontWeight: 800, fontSize: 17, padding: "11px 18px", borderRadius: 14, border: "none", boxShadow: "0 2px 6px rgba(0,0,0,0.12)", marginBottom: 12 }}>{backLabel}</button>
           <h2 style={{ margin: 0 }}>❓ FAQ</h2>
         </div>
 
