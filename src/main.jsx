@@ -17912,14 +17912,15 @@ function ProfileVideoLibrary({ onBack = null }) {
           .select("id,title,description,storage_path,visibility,workshop_id,created_at")
           .eq("sender_id", ADMIN_USER_ID)
           .order("created_at", { ascending: false }),
-        // Nur bereits stattgefundene Workshops anbieten: die letzten drei Termine.
-        // Für zukünftige Workshops können noch keine Kursvideos freigegeben sein.
+        // Nur bereits stattgefundene Workshops anbieten. Wichtig: mehrere Workshops
+        // können am selben Kalendertag stattfinden. Deshalb erst ausreichend Termine
+        // laden und anschließend die letzten drei EINDEUTIGEN Workshop-TAGE bestimmen.
         supabase
           .from("workshops")
           .select("id,title,starts_at,start_time,workshop_type")
           .lt("starts_at", now.toISOString())
           .order("starts_at", { ascending: false })
-          .limit(3)
+          .limit(100)
       ]);
 
       if (videoError) throw videoError;
@@ -17927,9 +17928,18 @@ function ProfileVideoLibrary({ onBack = null }) {
 
       const rows = videoRows || [];
       const workshopRowsSafe = workshopRows || [];
-      setWorkshops(workshopRowsSafe);
+      const workshopDateKey = value => value
+        ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value))
+        : "";
+      const recentWorkshopDates = [...new Set(workshopRowsSafe.map(w => workshopDateKey(w.starts_at)).filter(Boolean))].slice(0, 3);
+      const allowedWorkshopIds = new Set(
+        workshopRowsSafe
+          .filter(w => recentWorkshopDates.includes(workshopDateKey(w.starts_at)))
+          .map(w => w.id)
+      );
+      const visibleWorkshopRows = workshopRowsSafe.filter(w => allowedWorkshopIds.has(w.id));
+      setWorkshops(visibleWorkshopRows);
 
-      const allowedWorkshopIds = new Set(workshopRowsSafe.map(w => w.id));
       const filtered = rows.filter(v => !hiddenVideoIds.has(v.id) && (v.visibility === "all" || v.visibility === "selected" || (v.visibility === "workshop" && allowedWorkshopIds.has(v.workshop_id))));
       setVideos(filtered);
 
