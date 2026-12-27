@@ -17911,6 +17911,16 @@ function ProfileVideoLibrary({ onBack = null }) {
       if (accessError) console.warn("Persönliche Video-Freigaben konnten nicht geladen werden:", accessError.message);
       const explicitlyGrantedVideoIds = new Set((accessRows || []).map(row => row.video_id));
 
+      // Workshop-Videos anhand der tatsächlichen Anmeldung freischalten –
+      // unabhängig davon, wie lange der Workshop zurückliegt.
+      const { data: registeredWorkshopRows, error: registeredWorkshopError } = currentUser
+        ? await supabase.rpc("get_my_video_workshop_ids")
+        : { data: [], error: null };
+      if (registeredWorkshopError) console.warn("Eigene Workshop-Anmeldungen für die Mediathek konnten nicht geladen werden:", registeredWorkshopError.message);
+      const registeredWorkshopIds = new Set(
+        (registeredWorkshopRows || []).map(row => String(row.workshop_id))
+      );
+
       const now = new Date();
 
       const [{ data: videoRows, error: videoError }, { data: workshopRows, error: workshopError }] = await Promise.all([
@@ -17951,7 +17961,10 @@ function ProfileVideoLibrary({ onBack = null }) {
         (
           v.visibility === "all" ||
           v.visibility === "selected" ||
-          (v.visibility === "workshop" && allowedWorkshopIds.has(v.workshop_id)) ||
+          (v.visibility === "workshop" && (
+            allowedWorkshopIds.has(v.workshop_id) ||
+            registeredWorkshopIds.has(String(v.workshop_id))
+          )) ||
           explicitlyGrantedVideoIds.has(v.id)
         )
       );
@@ -17961,7 +17974,10 @@ function ProfileVideoLibrary({ onBack = null }) {
       // wird dieser Termin trotzdem in der Auswahl angezeigt.
       const extraWorkshopIds = [...new Set(
         filtered
-          .filter(v => explicitlyGrantedVideoIds.has(v.id) && v.workshop_id)
+          .filter(v => (
+            explicitlyGrantedVideoIds.has(v.id) ||
+            registeredWorkshopIds.has(String(v.workshop_id))
+          ) && v.workshop_id)
           .map(v => v.workshop_id)
       )].filter(id => !visibleWorkshopRows.some(w => String(w.id) === String(id)));
       if (extraWorkshopIds.length) {
