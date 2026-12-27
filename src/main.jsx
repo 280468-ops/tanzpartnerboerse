@@ -17903,6 +17903,13 @@ function ProfileVideoLibrary({ onBack = null }) {
         : { data: [], error: null };
       if (hiddenError) console.warn("Ausgeblendete Videos konnten nicht geladen werden:", hiddenError.message);
       const hiddenVideoIds = new Set((hiddenRows || []).map(row => row.video_id));
+      // Persönlich freigegebene Videos müssen unabhängig vom Alter des Workshop-Termins
+      // erscheinen. Die bisherige 3-Tage-Auswahl gilt nur für allgemeine Workshop-Videos.
+      const { data: accessRows, error: accessError } = currentUser
+        ? await supabase.from("video_access").select("video_id").eq("user_id", currentUser.id)
+        : { data: [], error: null };
+      if (accessError) console.warn("Persönliche Video-Freigaben konnten nicht geladen werden:", accessError.message);
+      const explicitlyGrantedVideoIds = new Set((accessRows || []).map(row => row.video_id));
 
       const now = new Date();
 
@@ -17937,10 +17944,35 @@ function ProfileVideoLibrary({ onBack = null }) {
           .filter(w => recentWorkshopDates.includes(workshopDateKey(w.starts_at)))
           .map(w => w.id)
       );
-      const visibleWorkshopRows = workshopRowsSafe.filter(w => allowedWorkshopIds.has(w.id));
-      setWorkshops(visibleWorkshopRows);
+      let visibleWorkshopRows = workshopRowsSafe.filter(w => allowedWorkshopIds.has(w.id));
 
-      const filtered = rows.filter(v => !hiddenVideoIds.has(v.id) && (v.visibility === "all" || v.visibility === "selected" || (v.visibility === "workshop" && allowedWorkshopIds.has(v.workshop_id))));
+      const filtered = rows.filter(v =>
+        !hiddenVideoIds.has(v.id) &&
+        (
+          v.visibility === "all" ||
+          v.visibility === "selected" ||
+          (v.visibility === "workshop" && allowedWorkshopIds.has(v.workshop_id)) ||
+          explicitlyGrantedVideoIds.has(v.id)
+        )
+      );
+
+      // Falls eine persönliche Freigabe zu einem älteren Workshop gehört,
+      // dessen Termin nicht mehr in den drei jüngsten Workshop-Tagen liegt,
+      // wird dieser Termin trotzdem in der Auswahl angezeigt.
+      const extraWorkshopIds = [...new Set(
+        filtered
+          .filter(v => explicitlyGrantedVideoIds.has(v.id) && v.workshop_id)
+          .map(v => v.workshop_id)
+      )].filter(id => !visibleWorkshopRows.some(w => String(w.id) === String(id)));
+      if (extraWorkshopIds.length) {
+        const { data: extraWorkshops, error: extraWorkshopError } = await supabase
+          .from("workshops")
+          .select("id,title,starts_at,start_time,workshop_type")
+          .in("id", extraWorkshopIds);
+        if (extraWorkshopError) console.warn("Termine persönlicher Video-Freigaben konnten nicht geladen werden:", extraWorkshopError.message);
+        visibleWorkshopRows = [...visibleWorkshopRows, ...(extraWorkshops || [])];
+      }
+      setWorkshops(visibleWorkshopRows);
       setVideos(filtered);
 
       const next = {};
